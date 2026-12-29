@@ -2,303 +2,69 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-
-  <!-- Mobile + iOS A2HS / PWA-ish -->
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f14" />
+  <meta name="theme-color" content="#241910" />
+  <meta name="description" content="Bookbumps is a private, minutes-first reading tracker. Log daily reading time, follow book progress, and keep your library on this device." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Reading Tracker" />
+  <meta name="apple-mobile-web-app-title" content="Bookbumps" />
+  <meta property="og:title" content="Bookbumps" />
+  <meta property="og:description" content="A private reading tracker for daily minutes, book progress, and yearly goals." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://bookbumps.com/" />
+  <meta property="og:image" content="https://bookbumps.com/icons/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bookbumps" />
+  <meta name="twitter:description" content="A private reading tracker for daily minutes, book progress, and yearly goals." />
+  <meta name="twitter:image" content="https://bookbumps.com/icons/og.png" />
+  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-
-  <title>Reading Tracker</title>
+  <title>Bookbumps</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
-
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+
   <header class="topbar">
     <div class="brand">
-      <div class="logo" aria-hidden="true">📚</div>
+      <img class="logo" src="./icons/favicon.svg" width="36" height="36" alt="" />
       <div>
-        <div class="title">Reading Tracker</div>
-        <div class="subtitle">Minutes-first. Progress by current page. Mobile-native feel.</div>
+        <p class="eyebrow">Private reading tracker</p>
+        <h1 class="wordmark">Bookbumps</h1>
       </div>
     </div>
-
-    <nav class="tabs" aria-label="Sections">
-      <button class="tab is-active" data-tab="dashboard" type="button">Dashboard</button>
-      <button class="tab" data-tab="books" type="button">Books</button>
-      <button class="tab" data-tab="log" type="button">Logs</button>
-      <button class="tab" data-tab="data" type="button">Data</button>
+    <nav class="tabs desktop-tabs" aria-label="Primary">
+      <a class="tab" data-route="home" href="#/home">Home</a>
+      <a class="tab" data-route="library" href="#/library">Library</a>
+      <a class="tab" data-route="insights" href="#/insights">Insights</a>
+      <a class="tab" data-route="more" href="#/more">More</a>
     </nav>
   </header>
 
-  <main class="wrap">
-    <!-- DASHBOARD -->
-    <section class="panel is-active" id="panel-dashboard">
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-h">🎯 Year Goals</div>
-
-          <div class="kv">
-            <div class="k">Year</div><div class="v"><span id="yearLabel"></span></div>
-            <div class="k">Books goal</div><div class="v"><span id="booksGoal"></span></div>
-            <div class="k">Minutes goal</div><div class="v"><span id="minutesGoal"></span></div>
-            <div class="k">Pages/hour</div><div class="v"><span id="speedLabel"></span></div>
-            <div class="k">Days elapsed</div><div class="v"><span id="daysElapsed"></span> / <span id="daysInYear"></span></div>
-          </div>
-
-          <div class="bar-block">
-            <div class="bar-title">Books progress</div>
-            <div class="bar"><div class="bar-fill" id="barBooks"></div></div>
-            <div class="bar-meta"><span id="booksDone"></span> finished • <span id="booksPlanned"></span> planned</div>
-          </div>
-
-          <div class="bar-block">
-            <div class="bar-title">Minutes progress</div>
-            <div class="bar"><div class="bar-fill" id="barMinutes"></div></div>
-            <div class="bar-meta"><span id="minutesDone"></span> minutes • <span id="minutesPerDay"></span> min/day avg</div>
-          </div>
-
-          <div class="statusline" id="yearStatus"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-h">✅ Today</div>
-
-          <form id="minutesForm" class="stack">
-            <label>
-              Date
-              <input type="date" id="minutesDate" required />
-            </label>
-
-            <label>
-              Total minutes read today (all books)
-              <input type="number" id="minutesTotal" min="0" step="1" placeholder="e.g., 45" required />
-            </label>
-
-            <button type="submit" class="btn primary">Save today’s minutes</button>
-          </form>
-
-          <div class="hint">
-            🔥 Current streak: <strong><span id="streakCount"></span></strong> days<br/>
-            📅 This week: <strong><span id="weekMinutes"></span></strong> minutes
-          </div>
-
-          <div class="hint">No per-book minutes. Just total minutes. Like a sane person.</div>
-        </div>
-
-        <div class="card">
-          <div class="card-h">📖 Update Book Progress</div>
-
-          <form id="progressForm" class="stack">
-            <label>
-              Date
-              <input type="date" id="progressDate" required />
-            </label>
-
-            <label>
-              Book
-              <select id="progressBook" required>
-                <option value="">— Select a book —</option>
-              </select>
-            </label>
-
-            <label>
-              Current page (where you are now)
-              <input type="number" id="progressPage" min="0" step="1" placeholder="e.g., 137" required />
-            </label>
-
-            <button type="submit" class="btn primary">Save progress</button>
-          </form>
-
-          <div class="hint">Update current page whenever convenient (daily, weekly, chapter breaks).</div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-h">📚 Currently Reading</div>
-          <div class="list" id="currentList"></div>
-          <div class="hint">Only “Currently Reading” books are used to allocate your daily minutes.</div>
-        </div>
-
-        <div class="card">
-          <div class="card-h">⏱ Recent Activity</div>
-          <div class="list" id="recentActivity"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BOOKS -->
-    <section class="panel" id="panel-books">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-h">Add a book</div>
-
-          <form id="bookForm" class="stack">
-            <label>
-              Title
-              <input type="text" id="bookTitle" placeholder="e.g., The Great Divorce" required />
-            </label>
-
-            <label>
-              Total pages
-              <input type="number" id="bookPages" min="1" step="1" required />
-            </label>
-
-            <label>
-              Start date
-              <input type="date" id="bookStart" required />
-            </label>
-
-            <label>
-              Target finish date
-              <input type="date" id="bookFinish" required />
-            </label>
-
-            <button type="submit" class="btn primary">Add book</button>
-          </form>
-
-          <div class="hint">New books default to “Currently Reading” ON (change it any time).</div>
-        </div>
-
-        <div class="card">
-          <div class="card-h">Books</div>
-          <div class="tablewrap">
-            <table class="table" id="booksTable">
-              <thead>
-                <tr>
-                  <th>Book</th>
-                  <th>Finish</th>
-                  <th>Total</th>
-                  <th>Current</th>
-                  <th>Left</th>
-                  <th>Min/day req</th>
-                  <th>Status</th>
-                  <th>Reading</th>
-                  <th>Done</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div class="hint">On mobile, tables become clean cards. No side-scrolling misery.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- LOGS -->
-    <section class="panel" id="panel-log">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-h">Daily Minutes</div>
-          <div class="tablewrap">
-            <table class="table" id="minutesTable">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Minutes</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-h">Book Progress</div>
-          <div class="tablewrap">
-            <table class="table" id="progressTable">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Book</th>
-                  <th>Current Page</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DATA -->
-    <section class="panel" id="panel-data">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-h">Settings</div>
-
-          <form id="settingsForm" class="stack">
-            <label>
-              Year (label)
-              <input type="number" id="setYear" min="2000" step="1" required />
-            </label>
-
-            <label>
-              Books goal
-              <input type="number" id="setBooksGoal" min="0" step="1" required />
-            </label>
-
-            <label>
-              Minutes goal
-              <input type="number" id="setMinutesGoal" min="0" step="1" required />
-            </label>
-
-            <label>
-              Default reading speed (pages/hour)
-              <input type="number" id="setSpeed" min="5" step="1" required />
-            </label>
-
-            <button class="btn primary" type="submit">Save settings</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-h">Backup / Sync</div>
-
-          <div class="stack">
-            <button class="btn" id="btnExport" type="button">Export data.json</button>
-
-            <label class="file">
-              Import data.json
-              <input type="file" id="fileImport" accept="application/json" />
-            </label>
-
-            <button class="btn danger" id="btnReset" type="button">Reset local data</button>
-          </div>
-
-          <div class="hint">
-            Sync across devices: Export → commit as <code>data.json</code> → reload elsewhere.
-          </div>
-        </div>
-      </div>
-    </section>
+  <main id="main" class="wrap">
+    <div id="banner" class="banner" hidden></div>
+    <section id="view" aria-live="polite"></section>
   </main>
 
-  <footer class="foot">
-    <span>Local-first • GitHub Pages-ready • Add to Home Screen on iOS</span>
-  </footer>
+  <nav class="tabbar" aria-label="Primary">
+    <a class="tab" data-route="home" href="#/home">Home</a>
+    <a class="tab" data-route="library" href="#/library">Library</a>
+    <a class="tab" data-route="insights" href="#/insights">Insights</a>
+    <a class="tab" data-route="more" href="#/more">More</a>
+  </nav>
 
-  <!-- Book modal -->
-  <div id="bookModal" class="modal" aria-hidden="true">
+  <div id="modal" class="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-top">
-        <div class="modal-title" id="modalTitle">Book</div>
+        <h2 id="modalTitle">Book</h2>
         <button id="closeModal" class="btn" type="button">Close</button>
       </div>
-      <div id="modalBody" class="modal-body"></div>
+      <div id="modalBody"></div>
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script src="./app.js"></script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>

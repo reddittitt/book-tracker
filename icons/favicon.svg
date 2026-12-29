@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bookbumps">
+  <rect width="64" height="64" rx="16" fill="#241910"/>
+  <path d="M14 46c8-16 12-24 18-24s10 8 18 24" fill="none" stroke="#e07a4c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M18 40h28v8H18z" fill="#f0c27a"/>
+  <path d="M22 28h8v12h-8zM34 24h8v16h-8z" fill="#f6efe4"/>
+</svg>

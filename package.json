@@ -1,0 +1,10 @@
+{
+  "name": "bookbumps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/migrate.test.js tests/year.test.js tests/validate.test.js tests/import.test.js tests/merge.test.js tests/covers.test.js tests/payload.test.js",
+    "test:sync": "node tests/run-sync-backend.js",
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1"
+  }
+}
