@@ -17,11 +17,11 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-4. After deploy, Wrangler prints a `*.workers.dev` URL. Put that URL in Bookbumps → More → Sync server URL.
+4. After deploy, add the custom domain `sync.bookbumps.com` to the `bookbumps-sync` Worker. The app already expects that address. No GitHub Pages DNS change is required. Keep the existing apex `A` records and `www` CNAME pointed at GitHub Pages.
 
-5. Optional custom domain: in the Cloudflare dashboard, add `sync.bookbumps.com` as a Worker custom domain for `bookbumps-sync`. No GitHub Pages DNS change is required. Keep the existing apex `A` records and `www` CNAME pointed at GitHub Pages.
+5. If you only have the `*.workers.dev` URL for now, open Bookbumps → More → Advanced sync settings and paste that URL.
 
-6. If you use a custom domain, it is already covered by the default origin allowlist only for the website origin (`https://bookbumps.com`). The Worker URL itself does not need to be a website origin.
+6. The Worker URL itself does not need to be a website origin. Browser requests from `https://bookbumps.com` are allowed.
 
 ## Local backend
 
@@ -40,7 +40,7 @@ npm run test:sync
 ## Protections
 
 - CORS and origin checks for `https://bookbumps.com`, `https://www.bookbumps.com`, and local preview ports
-- 512 KB request limit
+- 2.5 MB request limit, enough for several hundred books plus years of logs
 - Per-IP rate limit of 60 requests per minute
 - Vault auth via a token derived on the device
 - Revision checks so two devices merge instead of silently overwriting

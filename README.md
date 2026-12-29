@@ -13,6 +13,8 @@ Data stays in the browser unless you export a backup or turn on optional encrypt
 
 ## Local use
 
+GitHub Pages can serve this repository as-is. There is no build step.
+
 Open `index.html` through any static server, for example:
 
 ```bash
@@ -29,7 +31,7 @@ npm run test:sync
 
 ## Optional sync
 
-See [sync-worker/README.md](sync-worker/README.md). Sync is off by default. The Worker is not required for reading, logging, import, or offline use.
+See [sync-worker/README.md](sync-worker/README.md). Sync is off by default and expects `https://sync.bookbumps.com` after that Worker is deployed. The Worker is not required for reading, logging, import, or offline use.
 
 ## Privacy
 

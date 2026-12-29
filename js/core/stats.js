@@ -76,10 +76,28 @@ export function requiredMinutesPerDay(state, book, today = todayISO()) {
 
 export function recentAverageMinutes(state, today = todayISO(), windowDays = 14) {
   const start = addDays(today, -(windowDays - 1));
-  const total = state.dailyMinutes
-    .filter((row) => row.date >= start && row.date <= today)
-    .reduce((sum, row) => sum + Number(row.minutes || 0), 0);
-  return total / windowDays;
+  const rows = state.dailyMinutes.filter((row) => row.date >= start && row.date <= today);
+  const total = rows.reduce((sum, row) => sum + Number(row.minutes || 0), 0);
+  const observed = Math.max(1, daysBetween(start, today) + 1);
+  return total / observed;
+}
+
+export function firstActivityDate(state, year) {
+  const dates = [];
+  for (const row of state.dailyMinutes) {
+    if (yearOf(row.date) === Number(year) && Number(row.minutes) > 0) dates.push(row.date);
+  }
+  for (const book of state.books) {
+    if (yearOf(book.startDate) === Number(year)) dates.push(book.startDate);
+    if (yearOf(book.completedDate) === Number(year)) dates.push(book.completedDate);
+  }
+  return dates.sort()[0] || "";
+}
+
+export function observedPaceDays(state, year, today = todayISO()) {
+  const first = firstActivityDate(state, year);
+  if (!first) return 0;
+  return Math.max(1, daysBetween(first, today) + 1);
 }
 
 export function bookPaceStatus(state, book, today = todayISO()) {
@@ -92,16 +110,14 @@ export function bookPaceStatus(state, book, today = todayISO()) {
   if (book.totalPages > 0 && page >= book.totalPages) return { key: "done", label: "Ready to finish" };
 
   const startedRecently = book.startDate && daysBetween(book.startDate, today) <= 7;
-  if (startedRecently && page < Math.max(10, Number(book.totalPages || 0) * 0.05)) {
-    return { key: "starting", label: "Just started" };
-  }
+  if (startedRecently) return { key: "starting", label: "Just started" };
 
   const required = requiredMinutesPerDay(state, book, today);
   if (!required) return { key: "reading", label: "Reading" };
 
   const readers = currentlyReading(state);
   const share = readers.length ? recentAverageMinutes(state, today) / readers.length : recentAverageMinutes(state, today);
-  if (share <= 0 && startedRecently) return { key: "starting", label: "Just started" };
+  if (share <= 0) return { key: "reading", label: "Reading" };
   if (share + 0.5 >= required) return { key: "ontrack", label: "On track" };
   return { key: "behind", label: "Behind" };
 }
@@ -115,7 +131,9 @@ export function yearMetrics(state, year, now = new Date()) {
   const booksGoal = Number(goals.booksGoal || 0);
   const minutesGoal = Number(goals.minutesGoal || 0);
   const paceDays = Math.max(elapsed, 0);
-  const avgMinDay = paceDays > 0 ? minutesDone / paceDays : 0;
+  const observed = observedPaceDays(state, year, todayISO(now));
+  const historyDays = observed > 0 && observed < paceDays ? observed : paceDays;
+  const avgMinDay = historyDays > 0 ? minutesDone / historyDays : 0;
   const minutesTarget = minutesGoal > 0 && totalDays > 0 ? minutesGoal / totalDays : 0;
   const booksTarget = booksGoal > 0 && totalDays > 0 ? (booksGoal / totalDays) * paceDays : 0;
 
@@ -136,6 +154,7 @@ export function yearMetrics(state, year, now = new Date()) {
     booksGoal,
     minutesGoal,
     avgMinDay: Math.round(avgMinDay),
+    historyDays,
     minutesTarget: Math.round(minutesTarget),
     booksTarget,
     minutesOnTrack,
@@ -178,8 +197,9 @@ export function paceForecast(state, year, now = new Date()) {
   const remainingDays = Math.max(0, metrics.totalDays - metrics.elapsed);
   const booksLeft = Math.max(0, metrics.booksGoal - metrics.finished);
   const minutesLeft = Math.max(0, metrics.minutesGoal - metrics.minutesDone);
-  const booksPerDay = metrics.elapsed > 0 ? metrics.finished / metrics.elapsed : 0;
-  const minutesPerDay = metrics.elapsed > 0 ? metrics.minutesDone / metrics.elapsed : 0;
+  const paceDays = metrics.historyDays || metrics.elapsed;
+  const booksPerDay = paceDays > 0 ? metrics.finished / paceDays : 0;
+  const minutesPerDay = paceDays > 0 ? metrics.minutesDone / paceDays : 0;
   const projectedBooks = metrics.finished + booksPerDay * remainingDays;
   const projectedMinutes = metrics.minutesDone + minutesPerDay * remainingDays;
   return {

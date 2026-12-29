@@ -65,7 +65,7 @@ test("origin checks and payload limits are enforced", async () => {
   assert.equal(denied.status, 403);
 
   const keys = await createVaultKeys();
-  const huge = "a".repeat(500000);
+  const huge = "a".repeat(2_100_000);
   const response = await fetch(`${baseUrl}/v1/vaults`, {
     method: "POST",
     headers: {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "bookbumps-v3";
+const CACHE_NAME = "bookbumps-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -16,9 +16,11 @@ const ASSETS = [
   "./js/core/merge.js",
   "./js/core/migrate.js",
   "./js/core/model.js",
+  "./js/core/qr.js",
   "./js/core/stats.js",
   "./js/core/sync-client.js",
   "./js/core/validate.js",
+  "./js/vendor/qrcode.js",
   "./icons/favicon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -44,7 +46,13 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   if (url.origin !== location.origin) return;
 
-  if (url.pathname.endsWith(".html") || url.pathname.endsWith(".js") || url.pathname.endsWith(".css") || url.pathname.endsWith("/")) {
+  if (
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith("sw.js") ||
+    url.pathname.endsWith("/")
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {

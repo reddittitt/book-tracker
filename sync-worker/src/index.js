@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
-const MAX_BODY_BYTES = 512_000;
-const MAX_CIPHERTEXT_CHARS = 480_000;
+const MAX_BODY_BYTES = 2_500_000;
+const MAX_CIPHERTEXT_CHARS = 2_000_000;
 const VAULT_ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
 const DEFAULT_ORIGINS = [
