@@ -1,62 +1,61 @@
-const CACHE_NAME = "reading-tracker-premium-v2_1";
+const CACHE_NAME = "bookbumps-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
-  "./app.js",
-  "./data.json",
-  "./manifest.json"
+  "./manifest.json",
+  "./js/app.js",
+  "./js/store.js",
+  "./js/core/actions.js",
+  "./js/core/covers.js",
+  "./js/core/crypto-sync.js",
+  "./js/core/csv.js",
+  "./js/core/dates.js",
+  "./js/core/goodreads.js",
+  "./js/core/ids.js",
+  "./js/core/merge.js",
+  "./js/core/migrate.js",
+  "./js/core/model.js",
+  "./js/core/stats.js",
+  "./js/core/sync-client.js",
+  "./js/core/validate.js",
+  "./icons/favicon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/og.png"
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.map(k => (k === CACHE_NAME ? null : caches.delete(k))))
-    )
+    caches.keys().then((keys) => Promise.all(keys.map((key) => (key === CACHE_NAME ? null : caches.delete(key)))))
   );
   self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== "GET") return;
+  if (url.origin !== location.origin) return;
 
-  // Network-first for app shell (updates propagate)
-  if (req.url.includes("index.html") || req.url.includes("app.js") || req.url.includes("style.css")) {
+  if (url.pathname.endsWith(".html") || url.pathname.endsWith(".js") || url.pathname.endsWith(".css") || url.pathname.endsWith("/")) {
     event.respondWith(
       fetch(req)
-        .then(res => {
+        .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
     );
     return;
   }
 
-  // Network-first for data.json so GitHub commits update it
-  if (req.url.includes("data.json")) {
-    event.respondWith(
-      fetch(req)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // Cache-first for everything else
-  event.respondWith(
-    caches.match(req).then(cached => cached || fetch(req))
-  );
+  event.respondWith(caches.match(req).then((cached) => cached || fetch(req)));
 });

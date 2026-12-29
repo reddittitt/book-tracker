@@ -1,0 +1,6 @@
+node_modules/
+sync-worker/node_modules/
+sync-worker/.wrangler/
+.wrangler/
+*.log
+.DS_Store
